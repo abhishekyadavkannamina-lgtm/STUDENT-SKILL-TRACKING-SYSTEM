@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Student Skill Tracker</title>
+
+<style>
+
+:root{
+
+--snow:#f8fbff;
+--ice:#e6f2ff;
+--frost:#d6e8ff;
+--sky:#bcdcff;
+--winterBlue:#7fb4ff;
+--deepBlue:#4a86e8;
+--lavenderIce:#e8e6ff;
+--text:#243447;
+
+}
+
+*{
+box-sizing:border-box;
+}
+
+body{
+margin:0;
+font-family:Segoe UI, sans-serif;
+background:linear-gradient(120deg,var(--snow),var(--lavenderIce));
+color:var(--text);
+}
+
+/* HEADER */
+
+header{
+
+background:linear-gradient(120deg,var(--winterBlue),var(--deepBlue));
+
+color:white;
+
+text-align:center;
+
+padding:30px;
+
+font-size:32px;
+
+letter-spacing:1px;
+
+box-shadow:0 4px 12px rgba(0,0,0,0.2);
+
+}
+
+/* GRID LAYOUT */
+
+.container{
+
+width:90%;
+
+max-width:1100px;
+
+margin:auto;
+
+padding:25px;
+
+display:grid;
+
+grid-template-columns:1fr 1fr;
+
+gap:25px;
+
+}
+
+/* CARDS */
+
+.card{
+
+padding:25px;
+
+border-radius:14px;
+
+box-shadow:0 6px 16px rgba(0,0,0,0.1);
+
+transition:0.3s;
+
+}
+
+.card:hover{
+
+transform:translateY(-5px);
+
+}
+
+/* DIFFERENT COLOR SECTIONS */
+
+.addStudent{
+background:var(--ice);
+}
+
+.controls{
+background:var(--frost);
+}
+
+.examGen{
+background:var(--sky);
+}
+
+.students{
+background:var(--lavenderIce);
+}
+
+.exam{
+background:white;
+grid-column:span 2;
+}
+
+/* TITLES */
+
+h2{
+margin-top:0;
+color:var(--deepBlue);
+}
+
+/* INPUTS */
+
+input,select{
+
+width:100%;
+
+padding:12px;
+
+margin:8px 0;
+
+border-radius:8px;
+
+border:1px solid #cfdfff;
+
+font-size:14px;
+
+background:white;
+
+}
+
+/* BUTTONS */
+
+button{
+
+background:linear-gradient(120deg,var(--winterBlue),var(--deepBlue));
+
+color:white;
+
+border:none;
+
+padding:12px;
+
+border-radius:8px;
+
+cursor:pointer;
+
+margin-top:8px;
+
+font-weight:bold;
+
+transition:0.25s;
+
+}
+
+button:hover{
+
+transform:scale(1.05);
+
+background:linear-gradient(120deg,var(--deepBlue),var(--winterBlue));
+
+}
+
+/* STUDENT CARDS */
+
+.student{
+
+background:white;
+
+padding:12px;
+
+margin:10px 0;
+
+border-left:6px solid var(--winterBlue);
+
+border-radius:8px;
+
+}
+
+/* QUESTIONS */
+
+.exam-question{
+
+background:var(--snow);
+
+padding:12px;
+
+margin:10px 0;
+
+border-radius:8px;
+
+border-left:6px solid var(--deepBlue);
+
+}
+
+/* RESULT */
+
+#result{
+
+margin-top:15px;
+
+font-size:18px;
+
+font-weight:bold;
+
+color:var(--deepBlue);
+
+}
+
+/* RESPONSIVE */
+
+@media(max-width:850px){
+
+.container{
+grid-template-columns:1fr;
+}
+
+.exam{
+grid-column:span 1;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+❄️ Student Skill Tracker
+</header>
+
+<div class="container">
+
+<!-- ADD STUDENT -->
+
+<div class="card addStudent">
+
+<h2>Add Student</h2>
+
+<input id="name" placeholder="Student Name">
+
+<input id="roll" placeholder="Roll Number">
+
+<select id="subject">
+<option value="">Weak Subject</option>
+<option>DSA</option>
+<option>MAI</option>
+<option>FWD</option>
+</select>
+
+<button onclick="addStudent()">Save Student</button>
+
+</div>
+
+
+<!-- CONTROLS -->
+
+<div class="card controls">
+
+<h2>Student Controls</h2>
+
+<input id="searchRoll" placeholder="Search Roll Number">
+
+<button onclick="searchStudent()">Search Student</button>
+
+<button onclick="sortStudents()">Sort Students</button>
+
+<button onclick="displayStudents()">Show All Students</button>
+
+</div>
+
+
+<!-- GENERATE EXAM -->
+
+<div class="card examGen">
+
+<h2>Generate Exam</h2>
+
+<input id="examRoll" placeholder="Enter Roll Number">
+
+<select id="difficulty">
+<option>Easy</option>
+<option>Medium</option>
+<option>Hard</option>
+</select>
+
+<input id="questionCount" type="number" placeholder="Number of Questions">
+
+<button onclick="generateExam()">Generate Exam</button>
+
+</div>
+
+
+<!-- STUDENT LIST -->
+
+<div class="card students">
+
+<h2>Students</h2>
+
+<div id="students"></div>
+
+</div>
+
+
+<!-- EXAM -->
+
+<div class="card exam">
+
+<h2>Exam Questions</h2>
+
+<div id="exam"></div>
+
+<button onclick="submitExam()">Submit Exam</button>
+
+<div id="result"></div>
+
+</div>
+
+</div>
+
+<script>
+
+/* STUDENT CLASS */
+
+class Student{
+constructor(name,roll,subject){
+this.name=name
+this.roll=roll
+this.subject=subject
+}
+}
+
+let students=[]
+let hashTable={}
+
+/* ADD STUDENT */
+
+function addStudent(){
+
+let name=document.getElementById("name").value
+let roll=document.getElementById("roll").value
+let subject=document.getElementById("subject").value
+
+if(!name || !roll || !subject){
+alert("Please fill all fields")
+return
+}
+
+let student=new Student(name,roll,subject)
+
+students.push(student)
+
+hashTable[roll]=student
+
+displayStudents()
+
+}
+
+/* DISPLAY STUDENTS */
+
+function displayStudents(){
+
+let div=document.getElementById("students")
+
+div.innerHTML=""
+
+students.forEach(s=>{
+
+div.innerHTML+=`
+<div class="student">
+<b>${s.name}</b><br>
+Roll: ${s.roll}<br>
+Weak Subject: ${s.subject}
+</div>
+`
+
+})
+
+}
+
+/* SEARCH (HASH TABLE) */
+
+function searchStudent(){
+
+let roll=document.getElementById("searchRoll").value
+
+if(hashTable[roll]){
+alert("Student Found: "+hashTable[roll].name)
+}else{
+alert("Student Not Found")
+}
+
+}
+
+/* BUBBLE SORT */
+
+function sortStudents(){
+
+for(let i=0;i<students.length;i++){
+
+for(let j=0;j<students.length-i-1;j++){
+
+if(students[j].roll>students[j+1].roll){
+
+let temp=students[j]
+students[j]=students[j+1]
+students[j+1]=temp
+
+}
+
+}
+
+}
+
+displayStudents()
+
+}
+
+/* QUESTION BANK */
+
+const questionBank={
+
+DSA:{
+Easy:[
+{q:"What is an array?",a:"collection"},
+{q:"Stack follows which principle?",a:"lifo"},
+{q:"Linear search complexity?",a:"o(n)"}
+],
+
+Medium:[
+{q:"Binary search complexity?",a:"o(log"},
+{q:"Stack insertion operation?",a:"push"},
+{q:"Queue removal operation?",a:"dequeue"}
+],
+
+Hard:[
+{q:"Divide and conquer sorting?",a:"merge"},
+{q:"Collision resolution using linked list?",a:"chaining"},
+{q:"Heap used in priority queue?",a:"binary"}
+]
+},
+
+MAI:{
+Easy:[
+{q:"Derivative of x²?",a:"2x"},
+{q:"Value of π approx?",a:"3.14"},
+{q:"Matrix rows=columns called?",a:"square"}
+],
+
+Medium:[
+{q:"Integration reverse of?",a:"differentiation"},
+{q:"Determinant symbol?",a:"|"},
+{q:"Eigenvalues belong to?",a:"matrix"}
+],
+
+Hard:[
+{q:"Laplace transform variable?",a:"s"},
+{q:"Fourier series used for?",a:"signal"},
+{q:"Vector magnitude involves?",a:"sqrt"}
+]
+},
+
+FWD:{
+Easy:[
+{q:"HTML used for?",a:"structure"},
+{q:"CSS used for?",a:"style"},
+{q:"JS used for?",a:"interactivity"}
+],
+
+Medium:[
+{q:"DOM stands for?",a:"document"},
+{q:"Responsive layout tool?",a:"flex"},
+{q:"Local browser storage?",a:"local"}
+],
+
+Hard:[
+{q:"Async programming object?",a:"promise"},
+{q:"API communication protocol?",a:"http"},
+{q:"Module system keyword?",a:"export"}
+]
+}
+
+}
+
+/* QUEUE */
+
+let questionQueue=[]
+
+/* GENERATE EXAM */
+
+function generateExam(){
+
+let roll=document.getElementById("examRoll").value
+let difficulty=document.getElementById("difficulty").value
+let count=parseInt(document.getElementById("questionCount").value)
+
+let student=hashTable[roll]
+
+if(!student){
+alert("Student not found")
+return
+}
+
+let subject=student.subject
+let questions=questionBank[subject][difficulty]
+
+let examDiv=document.getElementById("exam")
+examDiv.innerHTML=""
+
+questionQueue=[]
+
+for(let i=0;i<count;i++){
+
+let q=questions[i % questions.length]
+
+questionQueue.push(q)
+
+examDiv.innerHTML+=`
+
+<div class="exam-question">
+
+${i+1}. ${q.q}
+
+<br>
+
+<input id="ans${i}" placeholder="Your Answer">
+
+</div>
+
+`
+
+}
+
+}
+
+/* SUBMIT EXAM */
+
+function submitExam(){
+
+let correct=0
+let wrong=0
+
+questionQueue.forEach((q,i)=>{
+
+let ans=document.getElementById("ans"+i).value.toLowerCase()
+
+if(ans.includes(q.a)){
+correct++
+}else{
+wrong++
+}
+
+})
+
+let message="Needs Improvement"
+
+if(correct>wrong) message="Doing Good"
+if(correct===questionQueue.length) message="Excellent"
+
+document.getElementById("result").innerHTML=
+
+`Correct Answers: ${correct}<br>
+Wrong Answers: ${wrong}<br>
+Score: ${correct}/${questionQueue.length}<br>
+Performance: ${message}`
+
+}
+
+</script>
+
+</body>
+</html>
